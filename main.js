@@ -1,7 +1,7 @@
 const work = [
   {
     id:'vysota', title:'Vysota', field:'Game design', type:'Flight adventure',
-    color:'#ff912e', base:'#062f9b', shadow:'#021446',
+    color:'#ff912e', base:'#0129a0', shadow:'#021446',
     intro:'Take to the skies as a phoenix, gather clouds and deliver them to mountain villages.',
     role:'Game design & development · WebGL',
     story:`<p>What if clouds were cargo? In Vysota (Высота, “altitude”), the player takes an order from a village and heads into the mountains to collect it.</p>
@@ -11,7 +11,7 @@ const work = [
   },
   {
     id:'apex',title:'Apex Predators',field:'Game design',type:'Survival simulation',
-    color:'#ffdc72',base:'#b52b10',shadow:'#420e1b',
+    color:'#ffdc72',base:'#af2208',shadow:'#420e1b',
     intro:'Lead a pride of saber-toothed cats and shape its future across generations.',
     role:'Game design & development · Godot',
     story:`<p>A hunt lasts minutes. The traits that help a pride survive can last generations. I built Apex Predators around those two timescales.</p>
@@ -20,7 +20,7 @@ const work = [
   },
   {
     id:'wayspot',title:'WaySpot',field:'Product design',type:'Venue booking',
-    color:'#ff9983',base:'#004445',shadow:'#002327',
+    color:'#ff9983',base:'#01484b',shadow:'#002327',
     intro:'Find a venue in Astana, explore the floor plan and book the table you actually want.',
     role:'Founder & product lead · React, Node.js, PostgreSQL',
     story:`<p>A reservation for two tells you very little about where you’ll sit. WaySpot lets guests see the difference between a table by the window and one next to the kitchen.</p>
@@ -30,7 +30,7 @@ const work = [
   },
   {
     id:'flowsell',title:'Flowsell',field:'Product management',type:'B2B SaaS',
-    color:'#eafa30',base:'#380978',shadow:'#210631',
+    color:'#eafa30',base:'#430377',shadow:'#210631',
     intro:'Self-service onboarding that cut setup time from days to two hours.',
     role:'Product manager · 2022–2026',
     story:`<p>Getting a new customer set up used to take two to three days. I rebuilt the dashboard around an interactive checklist so customers could configure their accounts in about two hours.</p>
@@ -45,21 +45,34 @@ const article = $('article')
 const main = $('main')
 let active = -1
 let returnHash = ''
-work.forEach(({id,title},i)=>{
-  $('#art').insertAdjacentHTML('beforeend', `<img class="${id}" src="media/${id}.webp" alt="" fetchpriority="${i?'low':'high'}">`)
-  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${id}-small.webp" alt=""><span>${title}</span></button>`)
+work.forEach(({id,title,base,shadow},i)=>{
+  $('#art').insertAdjacentHTML('beforeend', `<div class="scene ${id}" style="--base:${base};--shadow:${shadow}"><img src="media/${id}-iso.webp" alt="" fetchpriority="${i?'low':'high'}"></div>`)
+  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${id}-iso-small.webp" alt=""><span>${title}</span></button>`)
   $('#thumbs').lastChild.onclick=()=>go(i)
 })
 function show(i){
   if(i===active) return
+  const previous=active
   active=i
   const p=work[i]
   for(const key of ['color','base','shadow']) document.body.style.setProperty('--'+key,p[key])
   main.dataset.project=p.id
   work.forEach((_,j)=>{
-    $('#art').children[j].classList.toggle('on',j===i)
+    const layer=$('#art').children[j]
+    layer.getAnimations().forEach(animation=>animation.cancel())
+    layer.classList.toggle('on',j===i)
+    layer.classList.toggle('out',j===previous)
     $('#thumbs').children[j].setAttribute('aria-pressed',String(j===i))
   })
+  const wave=$('#wave')
+  wave.getAnimations().forEach(animation=>animation.cancel())
+  if(previous!==-1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    // A centered circle reaches all four corners at 70.71% of the normalized diagonal.
+    const reveal=[{clipPath:'circle(0% at center)'},{clipPath:'circle(72% at center)'}]
+    const timing={duration:410,easing:'cubic-bezier(.34,0,.16,1)'}
+    wave.animate(reveal,timing)
+    $('#art').children[i].animate(reveal,{...timing,delay:54,fill:'backwards'})
+  }
   $('#current').textContent='0'+(i+1)
   $('.count span').style.setProperty('--progress',(i+1)*25+'%')
   $('#copy').innerHTML=`<div class="enter"><div class="label">${p.field}<i></i>${p.type}</div>
@@ -72,7 +85,7 @@ function go(i){
   show(i)
 }
 function row(title,detail,url,cover){
-  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${cover}-small.webp" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
+  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${cover}-iso-small.webp" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
 }
 const indexPage=`<h2 id="heading">Project index</h2>
   ${work.map(p=>row(p.title,p.type,'#work/'+p.id,p.id)).join('')}
@@ -108,6 +121,15 @@ function route(){
     return
   }
   article.innerHTML=html
+  article.querySelectorAll('figure img').forEach(image=>{
+    const toggle=document.createElement('button')
+    toggle.className='photo'
+    toggle.setAttribute('aria-label','Toggle flat view of '+image.alt)
+    toggle.setAttribute('aria-pressed','false')
+    image.replaceWith(toggle)
+    toggle.append(image)
+    toggle.onclick=()=>toggle.setAttribute('aria-pressed',String(toggle.getAttribute('aria-pressed')!=='true'))
+  })
   returnHash=hash
   if(!dialog.open) dialog.showModal()
   dialog.scrollTop=0
