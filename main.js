@@ -46,8 +46,8 @@ const main = $('main')
 let active = -1
 let returnHash = ''
 work.forEach(({id,title,base,shadow},i)=>{
-  $('#art').insertAdjacentHTML('beforeend', `<div class="scene ${id}" style="--base:${base};--shadow:${shadow}"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/${id}-still.svg"><img src="media/${id}-grid.svg" alt="" fetchpriority="${i?'low':'high'}"></picture></div>`)
-  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${id}-grid.webp" alt=""><span>${title}</span></button>`)
+  $('#art').insertAdjacentHTML('beforeend', `<div class="scene ${id}" style="--base:${base};--shadow:${shadow}"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/${id}-quiet.svg"><img src="media/${id}-lines.svg" alt="" fetchpriority="${i?'low':'high'}"></picture></div>`)
+  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${id}-lines.webp" alt=""><span>${title}</span></button>`)
   $('#thumbs').lastChild.onclick=()=>go(i)
 })
 function show(i){
@@ -85,7 +85,7 @@ function go(i){
   show(i)
 }
 function row(title,detail,url,cover){
-  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${cover}-grid.webp" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
+  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${cover}-lines.webp" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
 }
 const indexPage=`<h2 id="heading">Project index</h2>
   ${work.map(p=>row(p.title,p.type,'#work/'+p.id,p.id)).join('')}
