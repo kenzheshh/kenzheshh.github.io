@@ -118,7 +118,7 @@ figcaption{margin-top:10px;font-size:11px;text-align:center}
 .scene.on,.scene.out{display:block;z-index:-1}
 .scene.out{z-index:-3}
 #wave{z-index:-2;background:var(--color);clip-path:circle(0% at center)}
-.scene img{position:absolute;width:min(46vw,64svh);height:auto;top:45%;left:72%;transform:translate(-50%,-50%)}
+.scene :is(img,.firebird){position:absolute;width:min(46vw,64svh);height:auto;top:45%;left:72%;transform:translate(-50%,-50%)}
 .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 68%,color-mix(in srgb,var(--shadow) 80%,transparent))}
 #thumbs img{object-position:center}
 .photo{display:block;width:100%;transform:scale(.93);transition:transform .38s;cursor:zoom-in}
@@ -127,17 +127,17 @@ figcaption{margin-top:10px;font-size:11px;text-align:center}
 .photo[aria-pressed=true] img{box-shadow:none}
 @media(hover:hover){.photo:hover[aria-pressed=false]{transform:scale(.97)}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
- .scene img{left:50%;top:25.5%;width:min(90vw,33svh)}
+ .scene :is(img,.firebird){left:50%;top:25.5%;width:min(90vw,33svh)}
  .scene:after{background:linear-gradient(transparent 35%,var(--shadow) 75%)}
 }
 @media(max-height:560px) and (orientation:landscape){
- .scene img{left:74%;top:45%;width:min(45vw,65svh)}
+ .scene :is(img,.firebird){left:74%;top:45%;width:min(45vw,65svh)}
  .scene:after{background:linear-gradient(transparent 72%,var(--shadow))}
 }
 #art{display:contents}
 @media(max-width:760px),(max-aspect-ratio:1/1){.scene{background:var(--base)}}
-@media(max-height:690px) and (orientation:portrait){.scene img{width:28svh;top:25.5%}}
-@media(max-width:760px) and (min-height:561px) and (orientation:landscape){.scene img{width:26svh;top:24%}}
+@media(max-height:690px) and (orientation:portrait){.scene :is(img,.firebird){width:28svh;top:25.5%}}
+@media(max-width:760px) and (min-height:561px) and (orientation:landscape){.scene :is(img,.firebird){width:26svh;top:24%}}
 .brand img{width:clamp(54px,4.6vw,84px);transition:transform .35s}
 .brand:hover img{transform:scale(1.1) rotate(-5deg)}
 #thumbs img,.row .mini{object-fit:contain;background:var(--tile)}
@@ -150,3 +150,30 @@ figcaption{margin-top:10px;font-size:11px;text-align:center}
  .scene.on img{animation:assemble .62s cubic-bezier(.16,.7,.22,1)}
  @keyframes assemble{from{transform:translate(-50%,-46%) scale(.88) rotate(-6deg)}}
 }
+.scene .firebird{stroke:none;fill:#ff3031;aspect-ratio:1}
+.firebird .flicker{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .on .firebird .plume{transform-origin:444px 479px;animation:wingbeat .82s ease-in-out .32s 2}
+ .on .firebird .flicker{animation:kindle .82s ease-out calc(.36s + var(--lag)) 2}
+ .on .firebird #bird-crest{transform-origin:512px 391px;animation:heat .68s ease-in-out infinite alternate}
+ .on.apex img{animation:assemble .62s cubic-bezier(.16,.7,.22,1),breathe 6s ease-in-out .62s infinite}
+ @keyframes wingbeat{
+  0%,100%{transform:rotate(0deg)}
+  18%{transform:rotate(5deg) scaleX(.96)}
+  56%{transform:rotate(-33deg) scaleX(.70) skewY(-4deg)}
+ }
+ @keyframes kindle{
+  0%{opacity:0;transform:translateY(12px) scale(.2)}
+  25%{opacity:1;transform:translateY(0) scale(.84,1)}
+  42%{opacity:1;transform:translate(-3px,-12px) scale(.95,.74)}
+  57%{opacity:.95;transform:translate(5px,-24px) scale(.64,1.15)}
+  88%,100%{opacity:0;transform:translateY(-90px) scale(.18,.6)}
+ }
+ @keyframes heat{to{transform:skewX(1.6deg) scaleY(1.034)}}
+ @keyframes breathe{50%{transform:translate(-50%,-51%) scale(1.014)}}
+}
+.scene.vysota .firebird{width:min(50vw,70svh)}
+@media(max-width:760px),(max-aspect-ratio:1/1){.scene.vysota .firebird{width:min(95vw,36svh)}}
+@media(max-height:690px) and (orientation:portrait){.scene.vysota .firebird{width:30svh}}
+@media(max-height:560px) and (orientation:landscape){.scene.vysota .firebird{width:min(49vw,69svh)}}
+@media(max-width:760px) and (min-height:561px) and (orientation:landscape){.scene.vysota .firebird{width:28svh}}

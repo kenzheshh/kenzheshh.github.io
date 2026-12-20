@@ -45,9 +45,15 @@ const article = $('article')
 const main = $('main')
 let active = -1
 let returnHash = ''
+const thumbnail=id=>({vysota:'firebird',apex:'smilodon'}[id] || id+'-lines')+'.webp'
+function illustration(id){
+  if(id==='vysota') return $('#phoenix').innerHTML
+  if(id==='apex') return '<img src="media/smilodon.svg" alt="">'
+  return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="media/${id}-quiet.svg"><img src="media/${id}-lines.svg" alt=""></picture>`
+}
 work.forEach(({id,title,base,shadow},i)=>{
-  $('#art').insertAdjacentHTML('beforeend', `<div class="scene ${id}" style="--base:${base};--shadow:${shadow}"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/${id}-quiet.svg"><img src="media/${id}-lines.svg" alt="" fetchpriority="${i?'low':'high'}"></picture></div>`)
-  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${id}-lines.webp" alt=""><span>${title}</span></button>`)
+  $('#art').insertAdjacentHTML('beforeend', `<div class="scene ${id}" style="--base:${base};--shadow:${shadow}">${illustration(id)}</div>`)
+  $('#thumbs').insertAdjacentHTML('beforeend', `<button aria-label="Show ${title}"><img src="media/${thumbnail(id)}" alt=""><span>${title}</span></button>`)
   $('#thumbs').lastChild.onclick=()=>go(i)
 })
 function show(i){
@@ -85,7 +91,7 @@ function go(i){
   show(i)
 }
 function row(title,detail,url,cover){
-  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${cover}-lines.webp" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
+  return `<a class="row" href="${url}">${cover ? `<img class="mini" src="media/${thumbnail(cover)}" alt="">` : ""}<span>${title}<small>${detail}</small></span>${arrow}</a>`
 }
 const indexPage=`<h2 id="heading">Project index</h2>
   ${work.map(p=>row(p.title,p.type,'#work/'+p.id,p.id)).join('')}
